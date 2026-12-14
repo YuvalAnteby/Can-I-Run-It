@@ -13,7 +13,7 @@ Can I Run It is a full-stack PC gaming compatibility checker. Choose a game,
 CPU, GPU, RAM, storage type, resolution, graphics preset, and target FPS to get
 a source-labelled compatibility result.
 </br>
-Public demo URL: pending.
+Live demo: <https://can-i-run-it.pages.dev>
 
 ## Architecture
 
@@ -145,7 +145,7 @@ docker compose --env-file infra/.env -f infra/docker-compose.prod.yml up -d --no
 ```
 
 Production Compose runs the backend and PostgreSQL. The frontend is built as
-static files for Azure hosting, separately from Docker. Build it with the public
+static files for a static host (Cloudflare Pages for the public demo), separately from Docker. Build it with the public
 `VITE_API_URL`, configure SPA route fallback on the static host, and point
 `REACT_URL` at its HTTPS origin. The API starts after PostgreSQL is healthy;
 TypeORM synchronization is disabled. PostgreSQL stays private and the API binds
@@ -202,7 +202,7 @@ scripts.
 1. The tracked seed is curated, not exhaustive.
 2. Gemini is the only implemented AI provider, uses an eight-second backend timeout, and can be unavailable because of configuration, provider errors, or invalid responses.
 3. The fallback heuristic is deliberately coarse and requires usable game requirements.
-4. The check route's 10 requests per minute limit is in process, so it is not shared across multiple backend replicas.
+4. Rate limits and provider quotas (by default 10 check requests per IP and 100 overall per minute) are kept in process memory, so they are not shared across multiple backend replicas.
 
 5. Future work includes:
    - additional AI providers
