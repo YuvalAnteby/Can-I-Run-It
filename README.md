@@ -13,7 +13,7 @@ Can I Run It is a full-stack PC gaming compatibility checker. Choose a game,
 CPU, GPU, RAM, storage type, resolution, graphics preset, and target FPS to get
 a source-labelled compatibility result.
 </br>
-Live demo: <https://can-i-run-it.pages.dev>
+Live demo: <a href="https://can-i-run-it.pages.dev">can-i-run-it.pages.dev</a>
 
 ## Architecture
 
