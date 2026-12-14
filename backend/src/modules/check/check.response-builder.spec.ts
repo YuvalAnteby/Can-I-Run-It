@@ -247,6 +247,31 @@ describe('check response builders', () => {
         },
     );
 
+    it.each(['measured', 'gemini'])(
+        'compares %s record hardware against the game requirement',
+        (source) => {
+            const requirement = gameWithRequirement({
+                cpu: cpu({ benchmarks: { passmark: 10_000 } }),
+                gpu: gpuWithVram(8, {
+                    benchmarks: { timespy_extreme: 20_000 },
+                }),
+                ramGb: 32,
+            }).requirements[0];
+
+            const result = buildResponseFromRecord(
+                measuredRecord({ source, fpsAvg: 90 }),
+                hardware,
+                requirement,
+            );
+
+            expect(result).toMatchObject({
+                gpuPass: false,
+                cpuPass: true,
+                ramPass: false,
+            });
+        },
+    );
+
     it.each([
         ['measured', 8, 'Can run'],
         ['measured', 12, "Can't run"],

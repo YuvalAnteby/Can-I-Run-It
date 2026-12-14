@@ -60,6 +60,25 @@ function getWarnings(
     };
 }
 
+function getRequirementPasses(
+    requirement: GameRequirement | null,
+    cpu: Cpu,
+    gpu: Gpu,
+    hardware: HardwareDto,
+): Pick<CheckResponseDto, 'gpuPass' | 'cpuPass' | 'ramPass'> {
+    return {
+        gpuPass: requirement?.gpu
+            ? getHardwareScore(gpu, 'gpu') >=
+              getHardwareScore(requirement.gpu, 'gpu') * MIN_PASS_RATIO
+            : null,
+        cpuPass: requirement?.cpu
+            ? getHardwareScore(cpu, 'cpu') >=
+              getHardwareScore(requirement.cpu, 'cpu') * MIN_PASS_RATIO
+            : null,
+        ramPass: requirement ? hardware.ramGb >= requirement.ramGb : null,
+    };
+}
+
 export function findRequirement(
     game: Game,
     settings: SettingsDto,
@@ -98,9 +117,7 @@ export function buildResponseFromRecord(
         confidence: measured ? 'high' : 'medium',
         targetFps,
         fps: estimateFPSFromRecord(record),
-        gpuPass: null,
-        cpuPass: null,
-        ramPass: null,
+        ...getRequirementPasses(requirement, record.cpu, record.gpu, hardware),
         ...warnings,
     };
 }
@@ -118,15 +135,6 @@ export function buildResponseFromGemini(
     const userFps = estimate.fps[PRESET_TO_FPS_KEY[preset]];
     const requirement = findRequirement(game, settings);
     const warnings = getWarnings(requirement, userGpu, hardware);
-    const gpuPass = requirement?.gpu
-        ? getHardwareScore(userGpu, 'gpu') >=
-          getHardwareScore(requirement.gpu, 'gpu') * MIN_PASS_RATIO
-        : null;
-    const cpuPass = requirement?.cpu
-        ? getHardwareScore(userCpu, 'cpu') >=
-          getHardwareScore(requirement.cpu, 'cpu') * MIN_PASS_RATIO
-        : null;
-    const ramPass = requirement ? hardware.ramGb >= requirement.ramGb : null;
 
     return {
         ...getDecision(userFps, targetFps, warnings.vramPass, true),
@@ -136,9 +144,7 @@ export function buildResponseFromGemini(
         confidence: 'medium',
         targetFps,
         fps: estimate.fps,
-        gpuPass,
-        cpuPass,
-        ramPass,
+        ...getRequirementPasses(requirement, userCpu, userGpu, hardware),
         ...warnings,
     };
 }
@@ -157,15 +163,6 @@ export function buildResponseFromFallback(
         return buildInsufficientResponse(targetFps);
     }
 
-    const gpuPass = requirement.gpu
-        ? getHardwareScore(userGpu, 'gpu') >=
-          getHardwareScore(requirement.gpu, 'gpu') * MIN_PASS_RATIO
-        : null;
-    const cpuPass = requirement.cpu
-        ? getHardwareScore(userCpu, 'cpu') >=
-          getHardwareScore(requirement.cpu, 'cpu') * MIN_PASS_RATIO
-        : null;
-    const ramPass = hardware.ramGb >= requirement.ramGb;
     const fps = estimateFPS(
         getHardwareScore(userGpu, 'gpu'),
         settings.resolutionHeight,
@@ -182,9 +179,7 @@ export function buildResponseFromFallback(
         confidence: 'low',
         targetFps,
         fps,
-        gpuPass,
-        cpuPass,
-        ramPass,
+        ...getRequirementPasses(requirement, userCpu, userGpu, hardware),
         ...warnings,
     };
 }

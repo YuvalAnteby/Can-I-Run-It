@@ -84,7 +84,7 @@ export class CheckService {
                             ? IsNull()
                             : settings.upscalerQuality,
                 },
-                relations: ['gpu'],
+                relations: ['gpu', 'cpu'],
             }),
         );
 
@@ -196,7 +196,7 @@ export class CheckService {
                     source: 'gemini',
                 },
                 order: { createdAt: 'DESC' },
-                relations: ['gpu'],
+                relations: ['gpu', 'cpu'],
             }),
         );
 
